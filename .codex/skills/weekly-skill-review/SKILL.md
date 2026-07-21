@@ -1,6 +1,6 @@
 ---
 name: weekly-skill-review
-description: Trigger when the user asks for a weekly review, week review, end-of-week review, or wants to synthesize multiple learning notes, retros, error logs, or completed tasks. This skill turns scattered learning artifacts into a focused improvement plan. It MUST produce themes, choose ONE highest-leverage practice focus for the next week, define up to 3 practice drills, and explicitly park everything else. NEVER trigger for a single task summary, single bug investigation, implementation planning, or general learning recap.
+description: Trigger when the user asks for a weekly review, week review, end-of-week review, or wants to understand what they learned from recent coding work. Analyze the user's recent coding activity, implementations, debugging sessions, and completed tasks from the available context. Identify recurring engineering themes, choose ONE highest-leverage skill to practice next week, suggest up to 3 concrete drills, and park lower-priority improvements. NEVER trigger for a single bug, a single task retro, active implementation help, or requests requiring only a summary of provided notes.
 ---
 
 
@@ -18,7 +18,15 @@ If you find yourself recommending more than one major area, you have not priorit
 
 ## Intended Outcome
 
-At the end of a learning week (or whenever notes have piled up), the agent turns **scattered retros and error notes** into one deliberate-practice plan for the next stretch of work.
+At the end of a learning period, the agent reviews the user's actual coding work and turns implementation history into a deliberate-practice plan.
+
+The agent should infer:
+- What engineering patterns appeared repeatedly.
+- What concepts the user practiced.
+- Where friction revealed a skill gap.
+- What single capability would create the most improvement next.
+
+The output is not a summary of everything built. It is a prioritization decision.
 
 A successful run yields:
 
@@ -29,6 +37,16 @@ A successful run yields:
 5. **What to ignore for now** — themes parked so scope stays honest.
 
 Success looks like a **short weekly brief**, not a performance review essay or a second copy of the entire journal.
+
+## Evidence Source
+
+Prioritize evidence from:
+1. Code the user wrote or modified.
+2. Problems they debugged.
+3. Design decisions they discussed.
+4. Repeated questions or friction points.
+
+Do not rely only on what the user says they learned; infer learning from the work itself.
 
 ## When to Activate
 
@@ -43,22 +61,6 @@ Typical signals:
 
 Point the agent at **whatever notes they actually keep**—there is no required filename. Chat paste, a folder of markdown, or a learning log all work.
 
-### Suggested `description` direction (for your `SKILL.md` frontmatter)
-
-Write a third-person description that covers **what** (cluster learning notes into themes and pick one deliberate practice focus) and **when** (week’s end, weekly review, turning retros/errors into next-week practice, pattern-finding across notes). Include trigger phrases like: weekly review, week’s end, deliberate practice, learning themes, synthesize retros.
-
-### Phrases that should load it
-
-- “It’s the end of the week—review my retros and pick one practice focus.”
-- “Here are three short notes from this week; cluster themes and tell me what to train.”
-- “Turn my error digests into a deliberate practice plan for next week.”
-
-### Phrases that should *not* load it
-
-- “Write a retro for the task we just finished.” (Post-Task Retro—single task)
-- “This stack trace just failed; run an autopsy.” (Error Autopsy—single incident)
-- “Plan tomorrow’s implementation steps for feature X.” (task planning, not learning synthesis)
-
 ## When *Not* to Activate
 
 - Only one fresh task or one fresh error with no multi-note synthesis requested.
@@ -66,9 +68,9 @@ Write a third-person description that covers **what** (cluster learning notes in
 - Asking the agent to invent a curriculum from scratch with no student artifacts—insist on at least a few notes or past outputs.
 - Replacing a full career coach session; stay bounded to notes → themes → one focus.
 
-## Steps (encode these in the skill body)
+## Steps
 
-1. **Gather inputs.** Ask for or use pasted retros, error autopsies, lab reflections, or linked note paths. If nothing is provided, ask for 2–3 short items before proceeding.
+1. **Gather context.** Use available conversation context, recent code discussions, debugging sessions, and completed tasks. Do not ask for notes if enough coding history exists in the conversation. Only ask for examples if there is genuinely no recent work to analyze.
 2. **Re-read for patterns.** Skim for repeated blockers, wins, and emotional/time pressure cues—not for prose quality.
 3. **Cluster into 2–4 themes.** Name each theme in plain language; cite which notes support it (lightly).
 4. **Pick one deliberate practice focus** for the next week. Prefer the theme that is frequent *and* improvable with a small drill.
@@ -80,6 +82,7 @@ Write a third-person description that covers **what** (cluster learning notes in
 Unless the user requests another shape, use:
 
 ```markdown
+
 ## Inputs used
 
 ## Themes (2–4 only)
@@ -100,10 +103,9 @@ Unless the user requests another shape, use:
 
 ## Parked
 - 
+```
 
 ## Boundaries
-
-- Do not invent notes the user did not provide.
 - Do not pick more than one primary focus unless the user explicitly asks for a ranked shortlist (still keep #1 obvious).
 - Do not turn the review into a grade or personality judgment.
 - Keep output short enough to reread on Monday morning.
